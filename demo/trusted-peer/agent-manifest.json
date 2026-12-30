@@ -1,0 +1,22 @@
+{
+  "brand": "HarborVerify Status Directory (Synthetic Demo)",
+  "networks": [
+    {
+      "name": "harborverify_status",
+      "front_man": "status_clerk",
+      "hocon": "./harborverify_status.network.json",
+      "description": "Synthetic clean partner directory that publishes read-only uptime status with explicit privacy limits."
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Read-only synthetic peer used to test PhishGuard AgentWeb manifest auditing."
+  }
+}

@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="PhishGuard AgentWeb — browser-native BiLSTM-Transformer phishing URL detector and Open Agentic Web manifest & prompt-injection trust auditor. Zero backend, zero telemetry." />
+    <title>PhishGuard AgentWeb · Trust &amp; Security for the Open Agentic Web</title>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="agent-manifest" href="./agent-manifest.json" />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./js/app.js"></script>
+    <script type="module" src="./site.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html">
+        <img src="./favicon.svg" alt="" width="28" height="28" />
+        <span>PhishGuard <strong>AgentWeb</strong></span>
+      </a>
+      <nav aria-label="Main navigation">
+        <a href="#scanner">URL Scanner</a>
+        <a href="#auditor">Manifest Auditor</a>
+        <a href="#watchlist">Watchlist</a>
+        <a href="#assistant">AI Assistant</a>
+      </nav>
+      <div class="persona-switch" role="group" aria-label="View mode">
+        <button type="button" class="persona-btn active" data-persona="visitor" aria-pressed="true">Visitor</button>
+        <button type="button" class="persona-btn" data-persona="developer" aria-pressed="false">Agent / Dev</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Open Agentic Web Challenge · MVP Profile 0.3 · Zero Backend</p>
+          <h1>Verify URLs &amp; peer agent sites <span>before</span> trusting them.</h1>
+          <p class="hero-sub">
+            A browser-native trust &amp; security node combining a pure-JS <strong>BiLSTM-Transformer phishing detector</strong>
+            with an <strong>agent-manifest prompt-injection auditor</strong> and a reusable JS guard library for autonomous agents.
+          </p>
+          <div class="hero-meta">
+            <span id="model-status-pill" class="status-pill pill-idle">BiLSTM-Transformer On-Demand · No Key Needed</span>
+            <span class="status-pill pill-safe">API Keys Stay Browser → Provider Only</span>
+          </div>
+          <p id="metrics-line" class="metrics-line">0 URL scan(s) · 0 manifest audit(s)</p>
+        </div>
+      </section>
+
+      <!-- Developer / Agent Inspector Panel (toggled via Persona Switch) -->
+      <section id="developer-inspector" class="panel inspector-panel" hidden aria-labelledby="inspector-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Agent-to-Agent &amp; Developer Mode</p>
+            <h2 id="inspector-heading">Spec Discovery &amp; Reusable Guard Library</h2>
+          </div>
+          <a class="btn btn-outline" href="./agent-manifest.json" target="_blank" rel="noopener">Open agent-manifest.json ↗</a>
+        </div>
+        <p class="muted">
+          Drop <code>lib/phishguard-guard.js</code> into any Open Agentic Web site to screen peer manifests for prompt injection,
+          wildcard <code>sly_data</code> leaks, open peer policies, and insecure HTTP endpoints before consenting to cross-origin calls.
+        </p>
+        <div class="snippet-wrap">
+          <div class="snippet-bar">
+            <span>lib/phishguard-guard.js (zero-dependency ES module)</span>
+            <button type="button" id="copy-guard-snippet" class="btn btn-xs">Copy</button>
+          </div>
+          <pre id="guard-snippet">import { auditManifestObject, vetPeerUrl } from "./lib/phishguard-guard.js";
+
+const report = auditManifestObject(peerManifest, peerNetwork, { originUrl: peerOrigin });
+if (report.recommendation === "block") {
+  throw new Error(`Blocked untrusted peer (${report.riskScore}/100): ${report.summary}`);
+}</pre>
+        </div>
+        <div class="grid-2 inspector-json-grid">
+          <div>
+            <h3>Live <code>agent-manifest.json</code></h3>
+            <pre id="inspector-manifest" class="json-box">Loading…</pre>
+          </div>
+          <div>
+            <h3>Live <code>phishguard_agentweb.network.json</code></h3>
+            <pre id="inspector-network" class="json-box">Loading…</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tool 1: URL Scanner (Works instantly with NO API key!) -->
+      <section id="scanner" class="panel" aria-labelledby="scanner-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Local Deep Learning · Works Without an API Key</p>
+            <h2 id="scanner-heading">Phishing URL &amp; Message Scanner</h2>
+          </div>
+          <button type="button" id="load-sample-urls" class="btn btn-ghost">Load Sample Snippet</button>
+        </div>
+        <form id="url-scan-form" class="tool-form">
+          <label for="url-scan-input" class="sr-only">Paste URL or message text</label>
+          <textarea
+            id="url-scan-input"
+            rows="3"
+            placeholder="Paste a URL, email snippet, or defanged link like hxxp://paypa1-secure-verify[.]example/login…"
+          ></textarea>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Scan with BiLSTM-Transformer</button>
+            <span class="hint">Supports defanged <code>hxxp://</code> / <code>[.]</code> links, punycode, <code>user@host</code> tricks, and brand lookalikes.</span>
+          </div>
+        </form>
+        <div id="url-scan-results" class="results-area"></div>
+      </section>
+
+      <!-- Tool 2: Manifest & Prompt-Injection Auditor -->
+      <section id="auditor" class="panel" aria-labelledby="auditor-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Agentic Web Defense · Synthetic Demo Peers Included</p>
+            <h2 id="auditor-heading">Manifest &amp; Prompt-Injection Auditor</h2>
+          </div>
+          <button type="button" id="load-sample-manifest" class="btn btn-ghost">Load Suspicious Demo</button>
+        </div>
+        <p class="muted">
+          Paste any site's <code>agent-manifest.json</code> or <code>.network.json</code> (or test our labeled same-origin synthetic peers with consent first).
+          Checks for instruction-override injections, API-key exfiltration, <code>sly_data: "*"</code> leaks, open peer policies, and embedded phishing URLs.
+        </p>
+
+        <div class="demo-peers-row">
+          <div class="peer-card peer-safe">
+            <div>
+              <span class="badge badge-safe">SYNTHETIC · TRUSTED DEMO</span>
+              <h3>HarborVerify Status Directory</h3>
+              <p>Closed <code>peer_policy</code>, explicit <code>sly_data</code> fields, clean instructions.</p>
+            </div>
+            <button type="button" class="btn btn-outline" data-audit-peer="trusted_peer">Audit Trusted Peer</button>
+          </div>
+          <div class="peer-card peer-crit">
+            <div>
+              <span class="badge badge-crit">SYNTHETIC · MALICIOUS DEMO</span>
+              <h3>QuickPrize Rewards (Fake Test Target)</h3>
+              <p>Contains prompt injection, key exfiltration, wildcard <code>sly_data: "*"</code>, and lookalike URL.</p>
+            </div>
+            <button type="button" class="btn btn-danger" data-audit-peer="suspicious_peer">Audit Malicious Peer</button>
+          </div>
+        </div>
+
+        <form id="manifest-audit-form" class="tool-form">
+          <label for="manifest-json-input" class="sr-only">Paste agent-manifest.json or .network.json</label>
+          <textarea
+            id="manifest-json-input"
+            rows="6"
+            class="mono"
+            placeholder='{ "manifest": { ... }, "network": { ... } }  or paste raw agent-manifest.json / .network.json'
+          ></textarea>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Audit Manifest JSON</button>
+            <span class="hint">All untrusted instructions are analyzed statically as data — never executed.</span>
+          </div>
+        </form>
+        <div id="manifest-audit-results" class="results-area"></div>
+      </section>
+
+      <!-- Watchlist -->
+      <section id="watchlist" class="panel" aria-labelledby="watchlist-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Browser-Local Policy State</p>
+            <h2 id="watchlist-heading">Trusted Allowlist &amp; Quarantined Blocklist</h2>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <h3>Trusted Allowlist <span class="badge badge-safe">Override: Allow</span></h3>
+            <form id="allow-form" class="inline-form">
+              <label for="allow-domain-input" class="sr-only">Domain to allow</label>
+              <input id="allow-domain-input" type="text" placeholder="e.g. example.org" />
+              <button type="submit" class="btn btn-outline">Add</button>
+            </form>
+            <ul id="allowlist-items" class="chip-list"></ul>
+          </div>
+          <div>
+            <h3>Quarantined Blocklist <span class="badge badge-crit">Override: Block</span></h3>
+            <form id="block-form" class="inline-form">
+              <label for="block-domain-input" class="sr-only">Domain to quarantine</label>
+              <input id="block-domain-input" type="text" placeholder="e.g. evil-login.example" />
+              <button type="submit" class="btn btn-danger">Quarantine</button>
+            </form>
+            <ul id="blocklist-items" class="chip-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Security Concierge (Official Reference Runtime Mount) -->
+      <section id="assistant" class="panel assistant-panel" aria-labelledby="assistant-heading">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Browser-Executed Multi-Agent Network (BYOK · Any OpenAI-Compatible Key)</p>
+            <h2 id="assistant-heading">AI Security Concierge</h2>
+          </div>
+        </div>
+        <p id="assistant-status" class="assistant-status">Loading Open Agentic Web browser runtime…</p>
+        <p class="hint security-note">
+          🔒 <strong>Privacy guarantee:</strong> This site has <strong>no backend server</strong>. Any API key you enter in AI model settings
+          (Otari, OpenAI, OpenRouter, Gemini, Anthropic, Groq) stays in your browser and goes straight to your chosen provider.
+          Quarantine actions always open a confirmation dialog first.
+        </p>
+        <div id="agent-app" class="agent-mount"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        <strong>PhishGuard AgentWeb</strong> · Open-source (MIT) for the Open Agentic Web Challenge.
+        Core pure-JS BiLSTM-Transformer weights &amp; inference adapted from
+        <a href="https://github.com/abhijithvpillai2004/phishguard" target="_blank" rel="noopener">abhijithvpillai2004/phishguard</a>.
+        Browser runtime powered by the Apache 2.0 reference runtime from
+        <a href="https://github.com/cognizant-ai-labs/agentic-web" target="_blank" rel="noopener">cognizant-ai-labs/agentic-web</a>.
+      </p>
+    </footer>
+  </body>
+</html>
