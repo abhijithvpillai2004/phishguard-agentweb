@@ -1,0 +1,16 @@
+{
+  "headers": [
+    {
+      "source": "/(.*\\.json)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/demo/(.*\\.json)",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    }
+  ]
+}
