@@ -1,0 +1,86 @@
+{
+  "brand": "PhishGuard AgentWeb",
+  "networks": [
+    {
+      "name": "phishguard_agentweb",
+      "front_man": "phishguard_concierge",
+      "hocon": "./phishguard_agentweb.network.json",
+      "description": "Client-side phishing URL detector (BiLSTM-Transformer) and Open Agentic Web manifest / prompt-injection trust auditor. Runs fully in the browser with zero server-side telemetry.",
+      "tags": [
+        "security",
+        "trust",
+        "phishing-detection",
+        "prompt-injection-defense",
+        "agentified-website"
+      ],
+      "sample_queries": [
+        "Scan hxxp://paypa1-secure-verify[.]example/login for phishing risk.",
+        "Audit the security state and show my allowlist, blocklist, and demo peer sites.",
+        "Audit the synthetic suspicious peer manifest for prompt-injection and sly_data risks.",
+        "Check if https://github.com/cognizant-ai-labs/agentic-web is trustworthy.",
+        "Add example.org to my trusted allowlist.",
+        "Quarantine paypa1-login-check.example on my local blocklist."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Zero silent cross-origin calls. Same-origin synthetic demo peers are audited locally on explicit user request only; visitor API keys go directly from browser to the selected LLM provider."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "phishguard_agentweb",
+    "front_man": "phishguard_concierge",
+    "available": false,
+    "reason": "Static browser-first deployment; reusable guard library is published at ./lib/phishguard-guard.js."
+  },
+  "theme": {
+    "primary": "#0ea5e9"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "phishguard_agentweb",
+        "front_man": "phishguard_concierge",
+        "aliases": [
+          "phishguard_agentweb",
+          "phishguard_concierge",
+          "phishguard"
+        ],
+        "url": "phishguard_agentweb"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "agentTools": [
+      "get_security_state",
+      "scan_urls",
+      "audit_manifest",
+      "check_site_trust",
+      "add_to_allowlist",
+      "quarantine_domain"
+    ]
+  }
+}
