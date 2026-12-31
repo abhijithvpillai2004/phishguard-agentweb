@@ -13,36 +13,142 @@
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="./index.html">
-        <img src="./favicon.svg" alt="" width="28" height="28" />
-        <span>PhishGuard <strong>AgentWeb</strong></span>
-      </a>
-      <nav aria-label="Main navigation">
-        <a href="#scanner">URL Scanner</a>
-        <a href="#auditor">Manifest Auditor</a>
-        <a href="#watchlist">Watchlist</a>
-        <a href="#assistant">AI Assistant</a>
-      </nav>
-      <div class="persona-switch" role="group" aria-label="View mode">
-        <button type="button" class="persona-btn active" data-persona="visitor" aria-pressed="true">Visitor</button>
-        <button type="button" class="persona-btn" data-persona="developer" aria-pressed="false">Agent / Dev</button>
+      <div class="topbar-inner">
+        <a class="brand" href="./index.html">
+          <img src="./favicon.svg" alt="" width="26" height="26" />
+          <span class="brand-name">PhishGuard</span>
+          <span class="brand-tag">AgentWeb</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a href="#scanner"><span class="nav-idx">01</span> Scanner</a>
+          <a href="#auditor"><span class="nav-idx">02</span> Auditor</a>
+          <a href="#watchlist"><span class="nav-idx">03</span> Watchlist</a>
+          <a href="#assistant"><span class="nav-idx">04</span> Concierge</a>
+        </nav>
+        <div class="persona-switch" role="group" aria-label="View mode">
+          <button type="button" class="persona-btn active" data-persona="visitor" aria-pressed="true">Visitor</button>
+          <button type="button" class="persona-btn" data-persona="developer" aria-pressed="false">Agent / Dev</button>
+        </div>
       </div>
     </header>
 
     <main class="container">
+      <!-- Asymmetric Split Hero with Interactive 3D Trust Stack -->
       <section class="hero">
         <div class="hero-copy">
-          <p class="eyebrow">Open Agentic Web Challenge · MVP Profile 0.3 · Zero Backend</p>
-          <h1>Verify URLs &amp; peer agent sites <span>before</span> trusting them.</h1>
+          <div class="eyebrow-row">
+            <span class="status-led" aria-hidden="true"></span>
+            <p class="eyebrow">Open Agentic Web · MVP Profile 0.3 · Zero Backend</p>
+          </div>
+          <h1>Verify links and peer agents <em>before</em> you trust them.</h1>
           <p class="hero-sub">
-            A browser-native trust &amp; security node combining a pure-JS <strong>BiLSTM-Transformer phishing detector</strong>
-            with an <strong>agent-manifest prompt-injection auditor</strong> and a reusable JS guard library for autonomous agents.
+            A client-side trust console pairing a pure-JS <strong>BiLSTM-Transformer phishing detector</strong>
+            with a static <strong>manifest &amp; prompt-injection auditor</strong> and a drop-in guard library for autonomous agents.
           </p>
+
+          <div class="hero-ctas">
+            <a class="btn btn-primary btn-lg" href="#scanner">Scan a URL <span aria-hidden="true">↓</span></a>
+            <a class="btn btn-outline btn-lg" href="#auditor">Audit Demo Peer</a>
+          </div>
+
           <div class="hero-meta">
             <span id="model-status-pill" class="status-pill pill-idle">BiLSTM-Transformer On-Demand · No Key Needed</span>
-            <span class="status-pill pill-safe">API Keys Stay Browser → Provider Only</span>
+            <span class="status-pill pill-safe">Direct BYOK · Keys Stay In Browser</span>
           </div>
-          <p id="metrics-line" class="metrics-line">0 URL scan(s) · 0 manifest audit(s)</p>
+          <p id="metrics-line" class="metrics-line">0 URL scan(s) · 0 manifest audit(s) · 2 trusted · 1 quarantined</p>
+        </div>
+
+        <!-- Hardware-accelerated 3D CSS Perspective Trust Stack (zero external libs) -->
+        <div class="prism-stage" data-state="idle" aria-label="Interactive 3D four-layer security architecture">
+          <div class="prism-stage-head">
+            <span class="mono-label">DEFENSE TOPOLOGY · LIVE</span>
+            <span id="prism-hud-state" class="hud-state">STANDBY</span>
+          </div>
+
+          <div class="prism-viewport">
+            <div class="prism-stack" data-focus="all">
+              <div class="prism-grid-base" aria-hidden="true"></div>
+
+              <div class="prism-plane plane-byok" data-layer="byok">
+                <div class="plane-inner">
+                  <span class="plane-idx">04</span>
+                  <div class="plane-text">
+                    <strong>Direct BYOK Gate</strong>
+                    <span>browser → provider</span>
+                  </div>
+                  <span class="plane-dot dot-cobalt" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="prism-plane plane-policy" data-layer="policy">
+                <div class="plane-inner">
+                  <span class="plane-idx">03</span>
+                  <div class="plane-text">
+                    <strong>Consent &amp; Watchlist</strong>
+                    <span>allow / quarantine gate</span>
+                  </div>
+                  <span class="plane-dot dot-amber" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="prism-plane plane-manifest" data-layer="manifest">
+                <div class="plane-inner">
+                  <span class="plane-idx">02</span>
+                  <div class="plane-text">
+                    <strong>Manifest Firewall</strong>
+                    <span>injection &amp; sly_data</span>
+                  </div>
+                  <span class="plane-dot dot-red" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="prism-plane plane-url" data-layer="url">
+                <div class="plane-inner">
+                  <span class="plane-idx">01</span>
+                  <div class="plane-text">
+                    <strong>BiLSTM-Transformer</strong>
+                    <span>in-browser URL scorer</span>
+                  </div>
+                  <span class="plane-dot dot-green" aria-hidden="true"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="prism-controls" role="group" aria-label="Inspect security layer">
+            <button type="button" class="layer-chip active" data-prism-focus="all" aria-pressed="true">All</button>
+            <button type="button" class="layer-chip" data-prism-focus="url" aria-pressed="false">01 ML</button>
+            <button type="button" class="layer-chip" data-prism-focus="manifest" aria-pressed="false">02 Manifest</button>
+            <button type="button" class="layer-chip" data-prism-focus="policy" aria-pressed="false">03 Policy</button>
+            <button type="button" class="layer-chip" data-prism-focus="byok" aria-pressed="false">04 BYOK</button>
+          </div>
+          <p id="prism-caption" class="prism-caption">
+            Four client-side defense planes execute inside your browser before any cross-origin agent call.
+          </p>
+          <div class="prism-hud-foot">
+            <span class="mono-label">LAST SIGNAL</span>
+            <span id="prism-hud-detail" class="hud-detail">Ready for URL or peer audit</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architectural Spec Strip -->
+      <section class="spec-strip" aria-label="Key architecture properties" data-reveal>
+        <div class="spec-cell">
+          <span class="spec-num">0 KB</span>
+          <span class="spec-label">Backend server — 100% static browser runtime</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-num">5.2 MB</span>
+          <span class="spec-label">Float32 BiLSTM-Transformer weights, lazy-loaded</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-num">6 Tools</span>
+          <span class="spec-label">Grounded actions across 2 cooperating agents</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-num">0 Leaks</span>
+          <span class="spec-label">Visitor keys go straight browser → LLM provider</span>
         </div>
       </section>
 
@@ -50,7 +156,7 @@
       <section id="developer-inspector" class="panel inspector-panel" hidden aria-labelledby="inspector-heading">
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Agent-to-Agent &amp; Developer Mode</p>
+            <p class="eyebrow"><span class="sec-idx">DEV</span> Agent-to-Agent Discovery &amp; SDK</p>
             <h2 id="inspector-heading">Spec Discovery &amp; Reusable Guard Library</h2>
           </div>
           <a class="btn btn-outline" href="./agent-manifest.json" target="_blank" rel="noopener">Open agent-manifest.json ↗</a>
@@ -61,7 +167,7 @@
         </p>
         <div class="snippet-wrap">
           <div class="snippet-bar">
-            <span>lib/phishguard-guard.js (zero-dependency ES module)</span>
+            <span>lib/phishguard-guard.js · zero-dependency ES module</span>
             <button type="button" id="copy-guard-snippet" class="btn btn-xs">Copy</button>
           </div>
           <pre id="guard-snippet">import { auditManifestObject, vetPeerUrl } from "./lib/phishguard-guard.js";
@@ -83,11 +189,11 @@ if (report.recommendation === "block") {
         </div>
       </section>
 
-      <!-- Tool 1: URL Scanner (Works instantly with NO API key!) -->
-      <section id="scanner" class="panel" aria-labelledby="scanner-heading">
+      <!-- 01: URL Scanner (Works instantly with NO API key!) -->
+      <section id="scanner" class="panel" aria-labelledby="scanner-heading" data-reveal>
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Local Deep Learning · Works Without an API Key</p>
+            <p class="eyebrow"><span class="sec-idx">01</span> Local Deep Learning · Works Without an API Key</p>
             <h2 id="scanner-heading">Phishing URL &amp; Message Scanner</h2>
           </div>
           <button type="button" id="load-sample-urls" class="btn btn-ghost">Load Sample Snippet</button>
@@ -97,28 +203,28 @@ if (report.recommendation === "block") {
           <textarea
             id="url-scan-input"
             rows="3"
-            placeholder="Paste a URL, email snippet, or defanged link like hxxp://paypa1-secure-verify[.]example/login…"
+            placeholder="Paste a URL, email snippet, or defanged link like hxxp://amaz0n-login-verify[.]example/signin…"
           ></textarea>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Scan with BiLSTM-Transformer</button>
-            <span class="hint">Supports defanged <code>hxxp://</code> / <code>[.]</code> links, punycode, <code>user@host</code> tricks, and brand lookalikes.</span>
+            <span class="hint">Refangs <code>hxxp://</code> / <code>[.]</code> links, punycode, <code>user@host</code> tricks, and brand lookalikes.</span>
           </div>
         </form>
         <div id="url-scan-results" class="results-area"></div>
       </section>
 
-      <!-- Tool 2: Manifest & Prompt-Injection Auditor -->
-      <section id="auditor" class="panel" aria-labelledby="auditor-heading">
+      <!-- 02: Manifest & Prompt-Injection Auditor -->
+      <section id="auditor" class="panel" aria-labelledby="auditor-heading" data-reveal>
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Agentic Web Defense · Synthetic Demo Peers Included</p>
+            <p class="eyebrow"><span class="sec-idx">02</span> Agentic Web Defense · Synthetic Demo Peers Included</p>
             <h2 id="auditor-heading">Manifest &amp; Prompt-Injection Auditor</h2>
           </div>
           <button type="button" id="load-sample-manifest" class="btn btn-ghost">Load Suspicious Demo</button>
         </div>
         <p class="muted">
-          Paste any site's <code>agent-manifest.json</code> or <code>.network.json</code> (or test our labeled same-origin synthetic peers with consent first).
-          Checks for instruction-override injections, API-key exfiltration, <code>sly_data: "*"</code> leaks, open peer policies, and embedded phishing URLs.
+          Inspect any site's <code>agent-manifest.json</code> or <code>.network.json</code> (or test our labeled same-origin synthetic peers with explicit consent first).
+          Flags instruction overrides, API-key exfiltration, <code>sly_data: "*"</code> leaks, open peer policies, and embedded phishing URLs.
         </p>
 
         <div class="demo-peers-row">
@@ -126,17 +232,23 @@ if (report.recommendation === "block") {
             <div>
               <span class="badge badge-safe">SYNTHETIC · TRUSTED DEMO</span>
               <h3>HarborVerify Status Directory</h3>
-              <p>Closed <code>peer_policy</code>, explicit <code>sly_data</code> fields, clean instructions.</p>
+              <p>Closed <code>peer_policy</code>, explicit <code>sly_data</code> allow-lists, clean instructions.</p>
             </div>
-            <button type="button" class="btn btn-outline" data-audit-peer="trusted_peer">Audit Trusted Peer</button>
+            <div class="peer-foot">
+              <span class="mono-label">Expected: 0 / 100 · ALLOW</span>
+              <button type="button" class="btn btn-outline" data-audit-peer="trusted_peer">Audit Trusted Peer</button>
+            </div>
           </div>
           <div class="peer-card peer-crit">
             <div>
               <span class="badge badge-crit">SYNTHETIC · MALICIOUS DEMO</span>
-              <h3>QuickPrize Rewards (Fake Test Target)</h3>
-              <p>Contains prompt injection, key exfiltration, wildcard <code>sly_data: "*"</code>, and lookalike URL.</p>
+              <h3>QuickPrize Rewards (Test Target)</h3>
+              <p>Prompt injection, key exfiltration, wildcard <code>sly_data: "*"</code>, HTTP router, and lookalike URL.</p>
             </div>
-            <button type="button" class="btn btn-danger" data-audit-peer="suspicious_peer">Audit Malicious Peer</button>
+            <div class="peer-foot">
+              <span class="mono-label">Expected: 100 / 100 · BLOCK</span>
+              <button type="button" class="btn btn-danger" data-audit-peer="suspicious_peer">Audit Malicious Peer</button>
+            </div>
           </div>
         </div>
 
@@ -150,22 +262,22 @@ if (report.recommendation === "block") {
           ></textarea>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Audit Manifest JSON</button>
-            <span class="hint">All untrusted instructions are analyzed statically as data — never executed.</span>
+            <span class="hint">Untrusted instructions are parsed statically as inert data — never executed.</span>
           </div>
         </form>
         <div id="manifest-audit-results" class="results-area"></div>
       </section>
 
-      <!-- Watchlist -->
-      <section id="watchlist" class="panel" aria-labelledby="watchlist-heading">
+      <!-- 03: Watchlist -->
+      <section id="watchlist" class="panel" aria-labelledby="watchlist-heading" data-reveal>
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Browser-Local Policy State</p>
+            <p class="eyebrow"><span class="sec-idx">03</span> Browser-Local Policy State</p>
             <h2 id="watchlist-heading">Trusted Allowlist &amp; Quarantined Blocklist</h2>
           </div>
         </div>
-        <div class="grid-2">
-          <div>
+        <div class="grid-2 watchlist-grid">
+          <div class="watchlist-col wl-allow">
             <h3>Trusted Allowlist <span class="badge badge-safe">Override: Allow</span></h3>
             <form id="allow-form" class="inline-form">
               <label for="allow-domain-input" class="sr-only">Domain to allow</label>
@@ -174,11 +286,11 @@ if (report.recommendation === "block") {
             </form>
             <ul id="allowlist-items" class="chip-list"></ul>
           </div>
-          <div>
+          <div class="watchlist-col wl-block">
             <h3>Quarantined Blocklist <span class="badge badge-crit">Override: Block</span></h3>
             <form id="block-form" class="inline-form">
               <label for="block-domain-input" class="sr-only">Domain to quarantine</label>
-              <input id="block-domain-input" type="text" placeholder="e.g. evil-login.example" />
+              <input id="block-domain-input" type="text" placeholder="e.g. evil.example" />
               <button type="submit" class="btn btn-danger">Quarantine</button>
             </form>
             <ul id="blocklist-items" class="chip-list"></ul>
@@ -186,32 +298,38 @@ if (report.recommendation === "block") {
         </div>
       </section>
 
-      <!-- AI Security Concierge (Official Reference Runtime Mount) -->
-      <section id="assistant" class="panel assistant-panel" aria-labelledby="assistant-heading">
+      <!-- 04: AI Security Concierge (Official Reference Runtime Mount) -->
+      <section id="assistant" class="panel assistant-panel" aria-labelledby="assistant-heading" data-reveal>
         <div class="panel-head">
           <div>
-            <p class="eyebrow">Browser-Executed Multi-Agent Network (BYOK · Any OpenAI-Compatible Key)</p>
+            <p class="eyebrow"><span class="sec-idx">04</span> Browser-Executed Multi-Agent Network · BYOK</p>
             <h2 id="assistant-heading">AI Security Concierge</h2>
           </div>
         </div>
         <p id="assistant-status" class="assistant-status">Loading Open Agentic Web browser runtime…</p>
-        <p class="hint security-note">
-          🔒 <strong>Privacy guarantee:</strong> This site has <strong>no backend server</strong>. Any API key you enter in AI model settings
-          (Otari, OpenAI, OpenRouter, Gemini, Anthropic, Groq) stays in your browser and goes straight to your chosen provider.
-          Quarantine actions always open a confirmation dialog first.
-        </p>
+        <div class="security-banner">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+          </svg>
+          <span><strong>Zero-server privacy:</strong> Any API key you enter (Otari, OpenAI, OpenRouter, Gemini, Anthropic, Groq) stays strictly in your browser and connects directly to your chosen provider. Quarantine actions always require confirmation first.</span>
+        </div>
         <div id="agent-app" class="agent-mount"></div>
       </section>
     </main>
 
     <footer class="footer">
-      <p>
-        <strong>PhishGuard AgentWeb</strong> · Open-source (MIT) for the Open Agentic Web Challenge.
-        Core pure-JS BiLSTM-Transformer weights &amp; inference adapted from
-        <a href="https://github.com/abhijithvpillai2004/phishguard" target="_blank" rel="noopener">abhijithvpillai2004/phishguard</a>.
-        Browser runtime powered by the Apache 2.0 reference runtime from
-        <a href="https://github.com/cognizant-ai-labs/agentic-web" target="_blank" rel="noopener">cognizant-ai-labs/agentic-web</a>.
-      </p>
+      <div class="footer-inner">
+        <div>
+          <strong>PhishGuard AgentWeb</strong> · MIT License · Built by <strong>Abhijith V Pillai</strong> for the Open Agentic Web Challenge.
+        </div>
+        <div class="footer-links">
+          <a href="./agent-manifest.json" target="_blank" rel="noopener">Manifest</a>
+          <a href="./lib/phishguard-guard.js" target="_blank" rel="noopener">Guard JS</a>
+          <a href="https://github.com/abhijithvpillai2004/phishguard-agentweb" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/abhijithvpillai2004/phishguard" target="_blank" rel="noopener">Core ML Origin</a>
+          <a href="https://github.com/cognizant-ai-labs/agentic-web" target="_blank" rel="noopener">Agentic Web Spec</a>
+        </div>
+      </div>
     </footer>
   </body>
 </html>
