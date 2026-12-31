@@ -1,7 +1,77 @@
 // Registers PhishGuard AgentWeb's grounded operations with the Open Agentic Web browser runtime.
 // Loaded by agent-manifest.json via "actions.module".
 // Only actions listed in "actions.agentTools" are exposed to agents as website_<name>.
+// Tool responses are compacted for the LLM (dropping raw tokenizer arrays & nested history blobs)
+// so free-tier BYOK keys stay well under tokens-per-minute limits; the page UI keeps full details.
 import { PhishGuardApp } from "./js/app.js";
+
+function compactUrlResult(r) {
+  return {
+    url: r.url,
+    domain: r.registeredDomain,
+    verdict: r.verdict,
+    score: r.score,
+    reason: r.reason,
+    signals: r.signals || [],
+  };
+}
+
+function compactAuditResult(res) {
+  if (!res?.ok) return res;
+  return {
+    ok: true,
+    syntheticDemo: Boolean(res.syntheticDemo),
+    peerLabel: res.peerLabel || res.originUrl || "pasted-json",
+    riskScore: res.riskScore,
+    riskLevel: res.riskLevel,
+    recommendation: res.recommendation,
+    summary: res.summary,
+    findings: (res.findings || []).slice(0, 12).map((f) => ({
+      severity: f.severity,
+      label: f.label,
+      location: f.location,
+      detail: String(f.detail || "").slice(0, 180),
+    })),
+    urlChecks: (res.urlChecks || []).slice(0, 6).map((c) => ({
+      url: c.url,
+      verdict: c.verdict,
+      score: c.score,
+      reason: c.reason,
+    })),
+  };
+}
+
+function compactSecurityState(s) {
+  if (!s?.ok) return s;
+  return {
+    ok: true,
+    today: s.today,
+    allowlist: s.allowlist,
+    blocklist: s.blocklist,
+    totalScans: s.totalScans,
+    totalAudits: s.totalAudits,
+    recentUrlScans: (s.recentUrlScans || []).slice(0, 3).map((x) => ({
+      timestamp: x.timestamp,
+      source: x.source,
+      count: x.count,
+      flagged: x.flagged,
+    })),
+    recentManifestAudits: (s.recentManifestAudits || []).slice(0, 3).map((x) => ({
+      timestamp: x.timestamp,
+      originUrl: x.originUrl,
+      riskScore: x.riskScore,
+      riskLevel: x.riskLevel,
+      recommendation: x.recommendation,
+    })),
+    demoPeers: (s.demoPeers || []).map((p) => ({
+      id: p.id,
+      label: p.label,
+      expectedRisk: p.expectedRisk,
+    })),
+    model: s.model,
+    privacy: s.privacy,
+  };
+}
 
 class SiteActions {
   static registerActions(actions) {
@@ -24,7 +94,7 @@ class SiteActions {
         properties: {},
         additionalProperties: false,
       },
-      execute: () => PhishGuardApp.getSecurityState(),
+      execute: () => compactSecurityState(PhishGuardApp.getSecurityState()),
     };
   }
 
@@ -47,7 +117,18 @@ class SiteActions {
           },
         },
       },
-      execute: (args) => PhishGuardApp.scanUrls(args.text, "agent"),
+      execute: async (args) => {
+        const res = await PhishGuardApp.scanUrls(args.text, "agent");
+        if (!res?.ok) return res;
+        return {
+          ok: true,
+          count: res.count,
+          flagged: res.flagged,
+          threshold: res.threshold,
+          model: res.model,
+          results: res.results.map(compactUrlResult),
+        };
+      },
     };
   }
 
@@ -73,7 +154,7 @@ class SiteActions {
           },
         },
       },
-      execute: (args) => PhishGuardApp.auditManifestTool(args),
+      execute: async (args) => compactAuditResult(await PhishGuardApp.auditManifestTool(args)),
     };
   }
 
