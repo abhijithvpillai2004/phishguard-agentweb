@@ -645,6 +645,46 @@ pre,
   overflow: hidden;
   background: #f8fafc;
   color: #0f172a;
+  --ns-primary: #0284c7;
+  --ns-accent: #0284c7;
+  --ns-bg: #f8fafc;
+  --ns-panelbg: #f1f5f9;
+  --ns-border: #cbd5e1;
+}
+
+.agent-mount .ns-app {
+  height: 620px;
+  max-height: 78vh;
+  overflow: hidden;
+}
+
+.agent-mount .ns-msgs {
+  overflow-y: auto;
+}
+
+.agent-mount .ns-agents {
+  overflow-y: auto;
+}
+
+@media (max-width: 820px) {
+  .agent-mount .ns-app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    height: auto;
+    max-height: none;
+  }
+  .agent-mount .ns-split {
+    display: none;
+  }
+  .agent-mount .ns-main {
+    min-height: 440px;
+    max-height: 65vh;
+  }
+  .agent-mount .ns-agents {
+    grid-column: 1;
+    grid-row: 3;
+    max-height: 220px;
+  }
 }
 
 /* Confirmation & consent dialogs */
