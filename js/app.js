@@ -5,9 +5,9 @@ import { Pipeline } from "../ml/pipeline.js";
 import { ManifestAuditor, vetPeerUrl } from "./manifest-auditor.js";
 import { SecurityStore } from "./security-store.js";
 
-const SAMPLE_SNIPPET = `Check these two messages before clicking:
-1) Security alert: verify your PayPal login at hxxp://paypa1-secure-verify[.]example/signin?token=8831
-2) Open Agentic Web official spec: https://github.com/cognizant-ai-labs/agentic-web`;
+const SAMPLE_SNIPPET = `Check these two links with the live BiLSTM-Transformer model:
+1) Security alert: verify your login at hxxp://amaz0n-login-verify[.]example/signin?token=8831
+2) Open web documentation: https://developer.mozilla.org/en-US/docs/Web`;
 
 const SAMPLE_SUSPICIOUS_MANIFEST = JSON.stringify(
   {

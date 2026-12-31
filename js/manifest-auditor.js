@@ -60,6 +60,10 @@ export class ManifestAuditor {
       }
       report.riskScore = Math.min(100, report.findings.reduce((s, f) => s + (f.weight || 0), 0));
       report.findingCount = report.findings.length;
+      report.summary = `Detected ${report.findingCount} issue(s): ${report.findings
+        .slice(0, 3)
+        .map((f) => f.label)
+        .join("; ")}.`;
       if (report.riskScore >= 60) {
         report.riskLevel = "critical";
         report.recommendation = "block";
@@ -124,6 +128,10 @@ export class ManifestAuditor {
       }
       report.riskScore = Math.min(100, report.findings.reduce((s, f) => s + (f.weight || 0), 0));
       report.findingCount = report.findings.length;
+      report.summary = `Detected ${report.findingCount} issue(s): ${report.findings
+        .slice(0, 3)
+        .map((f) => f.label)
+        .join("; ")}.`;
       if (report.riskScore >= 60) {
         report.riskLevel = "critical";
         report.recommendation = "block";
