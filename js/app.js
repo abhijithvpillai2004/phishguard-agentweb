@@ -4,6 +4,7 @@ import * as model from "../ml/model.js";
 import { Pipeline } from "../ml/pipeline.js";
 import { ManifestAuditor, vetPeerUrl } from "./manifest-auditor.js";
 import { SecurityStore } from "./security-store.js";
+import { Visuals } from "./visuals.js";
 
 const SAMPLE_SNIPPET = `Check these two links with the live BiLSTM-Transformer model:
 1) Security alert: verify your login at hxxp://amaz0n-login-verify[.]example/signin?token=8831
@@ -286,6 +287,7 @@ export class PhishGuardApp {
     PhishGuardApp.updateModelBadge();
     PhishGuardApp.loadInspectorFiles();
     PhishGuardApp.setPersona("visitor");
+    Visuals.init();
 
     // Pre-warm ML model gently in the background after initial paint so first scan feels instant
     setTimeout(() => {
@@ -317,6 +319,12 @@ export class PhishGuardApp {
         return;
       }
       out.innerHTML = PhishGuardApp.renderUrlResultsHtml(res);
+      Visuals.animateBars(out);
+      Visuals.syncTelemetry({
+        label: res.flagged > 0 ? "THREAT DETECTED" : "CLEAN SCAN",
+        detail: `${res.count} URL(s) · ${res.flagged} flagged`,
+        state: res.flagged > 0 ? "danger" : "safe",
+      });
     } catch (err) {
       out.innerHTML = `<div class="callout callout-crit">Scan failed: ${escapeHtml(err.message)}</div>`;
     }
@@ -369,6 +377,12 @@ export class PhishGuardApp {
     }
     PhishGuardApp.store.recordManifestAudit(report, "manual");
     out.innerHTML = PhishGuardApp.renderAuditReportHtml(report);
+    Visuals.animateBars(out);
+    Visuals.syncTelemetry({
+      label: `RISK ${report.riskScore}/100`,
+      detail: `Manifest: ${report.recommendation.toUpperCase()}`,
+      state: report.riskScore >= 35 ? "danger" : report.riskScore === 0 ? "safe" : "idle",
+    });
   }
 
   static async auditDemoPeerWithConsent(peerId) {
@@ -396,7 +410,15 @@ export class PhishGuardApp {
       return;
     }
     PhishGuardApp.store.recordManifestAudit(report, `demo:${peer.id}`);
-    if (out) out.innerHTML = PhishGuardApp.renderAuditReportHtml({ ...report, peerLabel: peer.label });
+    if (out) {
+      out.innerHTML = PhishGuardApp.renderAuditReportHtml({ ...report, peerLabel: peer.label });
+      Visuals.animateBars(out);
+    }
+    Visuals.syncTelemetry({
+      label: `RISK ${report.riskScore}/100`,
+      detail: `${peer.id === "trusted_peer" ? "Trusted" : "Malicious"} peer: ${report.recommendation.toUpperCase()}`,
+      state: report.riskScore >= 35 ? "danger" : report.riskScore === 0 ? "safe" : "idle",
+    });
   }
 
   static openConsentDialog({ title, origin, purpose }) {
