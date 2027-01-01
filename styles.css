@@ -1659,3 +1659,426 @@ section[id] {
     transform: none !important;
   }
 }
+
+/* ========== Interactive Graphics, 3D Physics & Micro-Interactions v2 ========== */
+
+/* Topbar ultra-thin scroll progress hairline */
+.scroll-progress-track {
+  position: relative;
+  height: 2px;
+  width: 100%;
+  background: transparent;
+  overflow: hidden;
+}
+
+.scroll-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: var(--ink);
+  transition: background-color 280ms var(--ease);
+}
+
+.scroll-progress-bar[data-state="safe"] {
+  background: var(--safe);
+}
+
+.scroll-progress-bar[data-state="danger"] {
+  background: var(--crit);
+}
+
+/* Fix green status dot alignment when eyebrow wraps to 2 lines on mobile */
+.eyebrow-row {
+  align-items: flex-start;
+}
+
+.status-led {
+  flex-shrink: 0;
+  margin-top: 0.34em;
+}
+
+/* Subtle interactive drafting constellation behind Hero */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-mesh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 75%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.55) 75%, transparent 100%);
+}
+
+.hero-copy,
+.prism-stage {
+  position: relative;
+  z-index: 1;
+}
+
+/* 3D Trust Stack v2: glass sheen spotlight + laser sweep + extruded depth + scroll spread */
+.prism-stage {
+  --sx: 50%;
+  --sy: 35%;
+}
+
+.prism-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--sx) var(--sy), rgba(255, 255, 255, 0.085), transparent 68%);
+  transition: opacity 280ms var(--ease);
+}
+
+.prism-stage:hover .prism-spotlight {
+  opacity: 1;
+}
+
+.prism-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  top: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(52, 211, 153, 0.9) 50%, transparent 100%);
+  box-shadow: 0 0 18px rgba(52, 211, 153, 0.65);
+}
+
+.prism-stage[data-state="danger"] .prism-sweep {
+  background: linear-gradient(90deg, transparent 0%, rgba(248, 113, 113, 0.95) 50%, transparent 100%);
+  box-shadow: 0 0 18px rgba(248, 113, 113, 0.7);
+}
+
+.prism-stage.is-sweeping .prism-sweep {
+  animation: laserSweep 760ms var(--ease) both;
+}
+
+.prism-stack {
+  --spread: 0;
+}
+
+.prism-plane {
+  cursor: pointer;
+}
+
+.prism-plane::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.02) 32%, transparent 56%);
+}
+
+/* Scroll-linked slight separation of blades while leaving the Hero */
+.plane-url {
+  transform: translate3d(-12px, calc(-88px - var(--spread, 0) * 14px), calc(34px + var(--spread, 0) * 16px));
+}
+
+.plane-manifest {
+  transform: translate3d(-4px, calc(-29px - var(--spread, 0) * 5px), calc(12px + var(--spread, 0) * 6px));
+}
+
+.plane-policy {
+  transform: translate3d(4px, calc(30px + var(--spread, 0) * 5px), calc(-10px - var(--spread, 0) * 4px));
+}
+
+.plane-byok {
+  transform: translate3d(12px, calc(89px + var(--spread, 0) * 14px), calc(-32px - var(--spread, 0) * 14px));
+}
+
+@media (max-width: 480px) {
+  .plane-url { transform: translate3d(-8px, calc(-78px - var(--spread, 0) * 6px), 28px); }
+  .plane-manifest { transform: translate3d(-3px, -26px, 10px); }
+  .plane-policy { transform: translate3d(3px, 26px, -10px); }
+  .plane-byok { transform: translate3d(8px, calc(78px + var(--spread, 0) * 6px), -28px); }
+}
+
+/* Interactive 3D tilt & spotlight on Demo Peer Cards + Panel sheen */
+.panel {
+  position: relative;
+  overflow: hidden;
+  --pmx: 50%;
+  --pmy: 0%;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(520px circle at var(--pmx) var(--pmy), rgba(17, 19, 21, 0.03), transparent 65%);
+  transition: opacity 280ms var(--ease);
+}
+
+.panel:hover::after {
+  opacity: 1;
+}
+
+.panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.peer-card {
+  position: relative;
+  overflow: hidden;
+  --card-rx: 0deg;
+  --card-ry: 0deg;
+  --mx: 50%;
+  --my: 50%;
+  transform: perspective(860px) rotateX(var(--card-rx)) rotateY(var(--card-ry));
+  transition: transform 220ms var(--ease), border-color 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+.peer-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(240px circle at var(--mx) var(--my), rgba(17, 19, 21, 0.055), transparent 70%);
+  transition: opacity 240ms var(--ease);
+}
+
+.peer-card:hover {
+  box-shadow: 0 2px 4px rgba(17, 19, 21, 0.05), 0 18px 34px -18px rgba(17, 19, 21, 0.22);
+}
+
+.peer-card:hover::after {
+  opacity: 1;
+}
+
+/* Tactile click ripple & detent */
+.btn,
+.persona-btn,
+.layer-chip {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:active,
+.persona-btn:active,
+.layer-chip:active {
+  transform: scale(0.975);
+}
+
+.click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.2;
+  transform: scale(0);
+  animation: rippleOut 520ms var(--ease) forwards;
+}
+
+/* Active scanning beam across input forms while ML/audit executes */
+.tool-form.is-scanning textarea {
+  border-color: var(--safe);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(13, 122, 95, 0.09) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: scanShimmer 1.15s linear infinite;
+}
+
+/* Animated SVG Radial Risk Gauge */
+.result-layout,
+.audit-summary-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.95rem;
+}
+
+.result-body,
+.audit-summary-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.audit-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.risk-gauge {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+}
+
+.risk-gauge svg {
+  transform: rotate(-90deg);
+}
+
+.gauge-track {
+  fill: none;
+  stroke: #e7e4dc;
+  stroke-width: 4.5;
+}
+
+.gauge-arc {
+  fill: none;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 780ms var(--ease);
+}
+
+.tone-safe .gauge-arc { stroke: var(--safe); }
+.tone-warn .gauge-arc { stroke: var(--warn); }
+.tone-high .gauge-arc { stroke: var(--high); }
+.tone-crit .gauge-arc { stroke: var(--crit); }
+
+.gauge-val {
+  position: absolute;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Transformer Word-Token Ribbon */
+.token-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.55rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #e2dfd7;
+}
+
+.token-ribbon-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin-right: 0.25rem;
+}
+
+.tok {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  padding: 0.1rem 0.38rem;
+  border-radius: 4px;
+  background: var(--surface-muted);
+  border: 1px solid #dedad0;
+  color: var(--ink-2);
+}
+
+.tok-spec {
+  background: var(--graphite);
+  border-color: var(--graphite);
+  color: #f4f3ef;
+}
+
+/* Manifest Severity Distribution Bar */
+.sev-meter {
+  display: flex;
+  height: 6px;
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+  margin-top: 0.55rem;
+}
+
+.seg-crit { background: var(--crit); }
+.seg-high { background: var(--high); }
+.seg-med { background: var(--warn); }
+.seg-low { background: #6b7280; }
+
+.sev-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.leg-crit { color: var(--crit); }
+.leg-high { color: var(--high); }
+.leg-med { color: var(--warn); }
+.leg-low { color: var(--muted); }
+
+/* Tactile pop-in for newly added watchlist chips */
+.list-chip {
+  animation: chipPop 280ms var(--ease) both;
+}
+
+/* New Keyframes */
+@keyframes laserSweep {
+  0% { top: 6%; opacity: 0; }
+  18% { opacity: 1; }
+  82% { opacity: 1; }
+  100% { top: 92%; opacity: 0; }
+}
+
+@keyframes rippleOut {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes scanShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+@keyframes chipPop {
+  from {
+    opacity: 0;
+    transform: scale(0.88) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Respect reduced motion cleanly for all v2 graphics */
+@media (prefers-reduced-motion: reduce) {
+  .hero-mesh,
+  .prism-sweep,
+  .prism-spotlight,
+  .click-ripple {
+    display: none !important;
+  }
+  .peer-card,
+  .plane-url,
+  .plane-manifest,
+  .plane-policy,
+  .plane-byok {
+    transform: none;
+  }
+  .plane-url { transform: translate3d(-12px, -88px, 34px); }
+  .plane-manifest { transform: translate3d(-4px, -29px, 12px); }
+  .plane-policy { transform: translate3d(4px, 30px, -10px); }
+  .plane-byok { transform: translate3d(12px, 89px, -32px); }
+}

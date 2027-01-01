@@ -70,6 +70,27 @@ function verdictMeta(verdict) {
   }
 }
 
+function buildRiskGaugeSvg(pct, tone = "safe") {
+  const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+  const r = 20;
+  const circ = 2 * Math.PI * r;
+  const targetOffset = circ * (1 - clamped / 100);
+  return `
+    <div class="risk-gauge tone-${tone}" aria-hidden="true">
+      <svg viewBox="0 0 50 50" width="48" height="48">
+        <circle class="gauge-track" cx="25" cy="25" r="${r}" />
+        <circle
+          class="gauge-arc"
+          cx="25" cy="25" r="${r}"
+          stroke-dasharray="${circ.toFixed(2)}"
+          stroke-dashoffset="${circ.toFixed(2)}"
+          data-offset="${targetOffset.toFixed(2)}"
+        />
+      </svg>
+      <span class="gauge-val">${Math.round(clamped)}</span>
+    </div>`;
+}
+
 export class PhishGuardApp {
   static store = new SecurityStore();
   static modelStatus = "idle"; // idle | loading | ready | error
@@ -312,6 +333,7 @@ export class PhishGuardApp {
     const out = document.querySelector("#url-scan-results");
     if (!out) return;
     out.innerHTML = `<div class="muted-state">Running in-browser BiLSTM-Transformer scan…</div>`;
+    Visuals.triggerScanPulse("#url-scan-form", true);
     try {
       const res = await PhishGuardApp.scanUrls(rawText, "manual");
       if (!res.ok) {
@@ -319,7 +341,7 @@ export class PhishGuardApp {
         return;
       }
       out.innerHTML = PhishGuardApp.renderUrlResultsHtml(res);
-      Visuals.animateBars(out);
+      Visuals.animateResults(out);
       Visuals.syncTelemetry({
         label: res.flagged > 0 ? "THREAT DETECTED" : "CLEAN SCAN",
         detail: `${res.count} URL(s) · ${res.flagged} flagged`,
@@ -327,29 +349,56 @@ export class PhishGuardApp {
       });
     } catch (err) {
       out.innerHTML = `<div class="callout callout-crit">Scan failed: ${escapeHtml(err.message)}</div>`;
+    } finally {
+      Visuals.triggerScanPulse("#url-scan-form", false);
     }
   }
 
   static renderUrlResultsHtml(res) {
     const rows = res.results
-      .map((r) => {
+      .map((r, idx) => {
         const meta = verdictMeta(r.verdict);
         const scorePct = r.score === null ? "—" : `${(r.score * 100).toFixed(1)}%`;
         const barWidth = r.score === null ? 0 : Math.min(100, Math.round(r.score * 100));
-        const barClass = r.score !== null && r.score >= r.threshold ? "bar-crit" : "bar-ok";
+        const isHigh = r.score !== null && r.score >= r.threshold;
+        const barClass = isHigh ? "bar-crit" : "bar-ok";
+        const gaugeTone =
+          r.verdict === "likely_phishing" || r.verdict === "blocked"
+            ? "crit"
+            : r.verdict === "suspicious"
+              ? "high"
+              : r.verdict === "unverified"
+                ? "warn"
+                : "safe";
+        const gaugeHtml = r.score !== null ? buildRiskGaugeSvg(r.score * 100, gaugeTone) : "";
         const signals = r.signals?.length
           ? `<div class="signal-chips">${r.signals.map((s) => `<span class="chip">${escapeHtml(s)}</span>`).join("")}</div>`
           : "";
+        const tokenRibbon = r.tokens?.length
+          ? `<div class="token-ribbon" aria-label="Word-stream tokens">
+              <span class="token-ribbon-label">TOKENS</span>
+              ${r.tokens
+                .slice(0, 12)
+                .map((t) => `<span class="tok${t.startsWith("<") ? " tok-spec" : ""}">${escapeHtml(t)}</span>`)
+                .join("")}
+            </div>`
+          : "";
         return `
-          <article class="result-card">
-            <div class="result-top">
-              <span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span>
-              <code class="result-url">${escapeHtml(r.url)}</code>
-              <span class="score-label">${scorePct}</span>
+          <article class="result-card" style="animation-delay:${idx * 70}ms">
+            <div class="result-layout">
+              ${gaugeHtml}
+              <div class="result-body">
+                <div class="result-top">
+                  <span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span>
+                  <code class="result-url">${escapeHtml(r.url)}</code>
+                  <span class="score-label">${scorePct}</span>
+                </div>
+                ${r.score !== null ? `<div class="risk-bar"><div class="risk-fill ${barClass}" style="width:${barWidth}%"></div></div>` : ""}
+                <p class="result-reason">${escapeHtml(r.reason)}</p>
+                ${signals}
+                ${tokenRibbon}
+              </div>
             </div>
-            ${r.score !== null ? `<div class="risk-bar"><div class="risk-fill ${barClass}" style="width:${barWidth}%"></div></div>` : ""}
-            <p class="result-reason">${escapeHtml(r.reason)}</p>
-            ${signals}
           </article>`;
       })
       .join("");
@@ -368,21 +417,26 @@ export class PhishGuardApp {
       return;
     }
     out.innerHTML = `<div class="muted-state">Auditing manifest hygiene, sly_data isolation, and prompt-injection patterns…</div>`;
-    await PhishGuardApp.ensureModel().catch(() => {});
-    const pipeline = model.isModelLoaded() ? PhishGuardApp.createPipeline() : null;
-    const report = ManifestAuditor.auditRawJson(rawJson, { pipeline });
-    if (!report.ok) {
-      out.innerHTML = `<div class="callout callout-crit">${escapeHtml(report.reason)}</div>`;
-      return;
+    Visuals.triggerScanPulse("#manifest-audit-form", true);
+    try {
+      await PhishGuardApp.ensureModel().catch(() => {});
+      const pipeline = model.isModelLoaded() ? PhishGuardApp.createPipeline() : null;
+      const report = ManifestAuditor.auditRawJson(rawJson, { pipeline });
+      if (!report.ok) {
+        out.innerHTML = `<div class="callout callout-crit">${escapeHtml(report.reason)}</div>`;
+        return;
+      }
+      PhishGuardApp.store.recordManifestAudit(report, "manual");
+      out.innerHTML = PhishGuardApp.renderAuditReportHtml(report);
+      Visuals.animateResults(out);
+      Visuals.syncTelemetry({
+        label: `RISK ${report.riskScore}/100`,
+        detail: `Manifest: ${report.recommendation.toUpperCase()}`,
+        state: report.riskScore >= 35 ? "danger" : report.riskScore === 0 ? "safe" : "idle",
+      });
+    } finally {
+      Visuals.triggerScanPulse("#manifest-audit-form", false);
     }
-    PhishGuardApp.store.recordManifestAudit(report, "manual");
-    out.innerHTML = PhishGuardApp.renderAuditReportHtml(report);
-    Visuals.animateBars(out);
-    Visuals.syncTelemetry({
-      label: `RISK ${report.riskScore}/100`,
-      detail: `Manifest: ${report.recommendation.toUpperCase()}`,
-      state: report.riskScore >= 35 ? "danger" : report.riskScore === 0 ? "safe" : "idle",
-    });
   }
 
   static async auditDemoPeerWithConsent(peerId) {
@@ -412,7 +466,7 @@ export class PhishGuardApp {
     PhishGuardApp.store.recordManifestAudit(report, `demo:${peer.id}`);
     if (out) {
       out.innerHTML = PhishGuardApp.renderAuditReportHtml({ ...report, peerLabel: peer.label });
-      Visuals.animateBars(out);
+      Visuals.animateResults(out);
     }
     Visuals.syncTelemetry({
       label: `RISK ${report.riskScore}/100`,
@@ -458,11 +512,39 @@ export class PhishGuardApp {
           : report.riskLevel === "medium"
             ? "badge-warn"
             : "badge-safe";
+    const gaugeTone =
+      report.riskLevel === "critical"
+        ? "crit"
+        : report.riskLevel === "high"
+          ? "high"
+          : report.riskLevel === "medium"
+            ? "warn"
+            : "safe";
+    const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+    for (const f of report.findings || []) {
+      const k = String(f.severity || "low").toLowerCase();
+      if (Object.hasOwn(counts, k)) counts[k] += 1;
+    }
+    const total = Math.max(1, report.findings.length);
+    const sevBar = report.findings.length
+      ? `<div class="sev-meter" aria-label="Severity breakdown">
+          ${counts.critical ? `<span class="seg-crit" style="flex:${counts.critical / total}" title="${counts.critical} critical"></span>` : ""}
+          ${counts.high ? `<span class="seg-high" style="flex:${counts.high / total}" title="${counts.high} high"></span>` : ""}
+          ${counts.medium ? `<span class="seg-med" style="flex:${counts.medium / total}" title="${counts.medium} medium"></span>` : ""}
+          ${counts.low ? `<span class="seg-low" style="flex:${counts.low / total}" title="${counts.low} low"></span>` : ""}
+        </div>
+        <div class="sev-legend">
+          <span class="leg-crit">CRIT ${counts.critical}</span>
+          <span class="leg-high">HIGH ${counts.high}</span>
+          <span class="leg-med">MED ${counts.medium}</span>
+          <span class="leg-low">LOW ${counts.low}</span>
+        </div>`
+      : "";
     const items = report.findings.length
       ? report.findings
           .map(
-            (f) => `
-          <div class="finding-row sev-${escapeHtml(f.severity)}">
+            (f, idx) => `
+          <div class="finding-row sev-${escapeHtml(f.severity)}" style="animation-delay:${Math.min(idx, 8) * 45}ms">
             <div class="finding-head">
               <span class="badge sev-badge-${escapeHtml(f.severity)}">${escapeHtml(f.severity.toUpperCase())}</span>
               <strong>${escapeHtml(f.label)}</strong>
@@ -476,13 +558,19 @@ export class PhishGuardApp {
 
     return `
       <div class="audit-summary">
-        <div>
-          <span class="badge ${badgeCls}">RISK: ${escapeHtml(report.riskLevel.toUpperCase())} (${report.riskScore}/100)</span>
-          <span class="badge badge-outline">RECOMMEND: ${escapeHtml(report.recommendation.toUpperCase())}</span>
-          ${report.peerLabel ? `<span class="chip">${escapeHtml(report.peerLabel)}</span>` : ""}
+        <div class="audit-summary-layout">
+          ${buildRiskGaugeSvg(report.riskScore, gaugeTone)}
+          <div class="audit-summary-body">
+            <div class="audit-badges">
+              <span class="badge ${badgeCls}">RISK: ${escapeHtml(report.riskLevel.toUpperCase())} (${report.riskScore}/100)</span>
+              <span class="badge badge-outline">RECOMMEND: ${escapeHtml(report.recommendation.toUpperCase())}</span>
+              ${report.peerLabel ? `<span class="chip">${escapeHtml(report.peerLabel)}</span>` : ""}
+            </div>
+            <div class="risk-bar"><div class="risk-fill ${report.riskScore >= 35 ? "bar-crit" : report.riskScore >= 15 ? "bar-warn" : "bar-ok"}" style="width:${report.riskScore}%"></div></div>
+            ${sevBar}
+            <p class="result-reason">${escapeHtml(report.summary)}</p>
+          </div>
         </div>
-        <div class="risk-bar"><div class="risk-fill ${report.riskScore >= 35 ? "bar-crit" : report.riskScore >= 15 ? "bar-warn" : "bar-ok"}" style="width:${report.riskScore}%"></div></div>
-        <p class="result-reason">${escapeHtml(report.summary)}</p>
       </div>
       <div class="findings-stack">${items}</div>`;
   }
