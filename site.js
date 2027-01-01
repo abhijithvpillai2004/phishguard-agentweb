@@ -31,6 +31,7 @@ export class AssistantMount {
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
       ChatFollow.start(document.querySelector("#agent-app"));
+      AssistantMount.mountModelDropdown();
       const needsKey = AssistantMount.needsKey(booted.engine);
       if (status) {
         status.textContent = needsKey
@@ -146,6 +147,74 @@ export class AssistantMount {
     if (document.activeElement === document.body || document.activeElement === null) {
       document.querySelector("#ns-input")?.focus();
     }
+  }
+
+  /**
+   * Adds a real, always-clickable <select> dropdown synced with #ns-model-options right
+   * above #ns-model without modifying the vendored Apache 2.0 runtime. Fixes Chrome's
+   * <datalist> quirk where typing a non-matching/retired model name empties the popup.
+   */
+  static mountModelDropdown() {
+    const modelInput = document.querySelector("#ns-model");
+    const datalist = document.querySelector("#ns-model-options");
+    if (!modelInput || !datalist || document.querySelector("#pg-model-select")) return;
+
+    const wrap = document.createElement("div");
+    wrap.className = "pg-model-picker";
+    const select = document.createElement("select");
+    select.id = "pg-model-select";
+    select.className = "pg-model-select";
+    select.setAttribute("aria-label", "Choose a published model from the provider");
+    wrap.appendChild(select);
+    modelInput.parentNode.insertBefore(wrap, modelInput);
+
+    const syncOptions = () => {
+      const options = Array.from(datalist.options)
+        .map((o) => String(o.value || "").trim())
+        .filter(Boolean);
+      const current = modelInput.value.trim();
+
+      select.replaceChildren();
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = options.length
+        ? `Pick from ${options.length} available models…`
+        : "Provider default (or type model below)";
+      select.appendChild(placeholder);
+
+      for (const value of options) {
+        const opt = document.createElement("option");
+        opt.value = value;
+        opt.textContent = value;
+        select.appendChild(opt);
+      }
+
+      if (current && options.includes(current)) {
+        select.value = current;
+      } else if (current) {
+        const customOpt = document.createElement("option");
+        customOpt.value = "__custom__";
+        customOpt.textContent = `Custom / typed: ${current}`;
+        select.appendChild(customOpt);
+        select.value = "__custom__";
+      } else {
+        select.value = "";
+      }
+    };
+
+    select.addEventListener("change", () => {
+      if (select.value === "__custom__") return;
+      modelInput.value = select.value;
+      modelInput.dispatchEvent(new Event("input", { bubbles: true }));
+      modelInput.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    modelInput.addEventListener("input", () => syncOptions());
+    modelInput.addEventListener("change", () => syncOptions());
+
+    const observer = new MutationObserver(syncOptions);
+    observer.observe(datalist, { childList: true, subtree: true, attributes: true });
+    syncOptions();
   }
 }
 
