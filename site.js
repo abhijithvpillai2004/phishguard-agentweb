@@ -161,12 +161,44 @@ export class AssistantMount {
 
     const wrap = document.createElement("div");
     wrap.className = "pg-model-picker";
+
+    const row = document.createElement("div");
+    row.className = "pg-model-picker-row";
+
     const select = document.createElement("select");
     select.id = "pg-model-select";
     select.className = "pg-model-select";
     select.setAttribute("aria-label", "Choose a published model from the provider");
-    wrap.appendChild(select);
+
+    const loadBtn = document.createElement("button");
+    loadBtn.id = "pg-load-models-btn";
+    loadBtn.type = "button";
+    loadBtn.className = "pg-load-models-btn";
+    loadBtn.textContent = "↻ Load models";
+    loadBtn.title = "Fetch available models directly from your Provider URL using your pasted API key";
+
+    const statusEl = document.createElement("div");
+    statusEl.id = "pg-model-status";
+    statusEl.className = "pg-model-status";
+    statusEl.setAttribute("role", "status");
+    statusEl.setAttribute("aria-live", "polite");
+    statusEl.hidden = true;
+
+    row.append(select, loadBtn);
+    wrap.append(row, statusEl);
     modelInput.parentNode.insertBefore(wrap, modelInput);
+
+    const setStatus = (msg, tone = "info") => {
+      if (!msg) {
+        statusEl.textContent = "";
+        statusEl.hidden = true;
+        statusEl.dataset.tone = "";
+        return;
+      }
+      statusEl.textContent = msg;
+      statusEl.dataset.tone = tone;
+      statusEl.hidden = false;
+    };
 
     const syncOptions = () => {
       const options = Array.from(datalist.options)
@@ -178,8 +210,8 @@ export class AssistantMount {
       const placeholder = document.createElement("option");
       placeholder.value = "";
       placeholder.textContent = options.length
-        ? `Pick from ${options.length} available models…`
-        : "Provider default (or type model below)";
+        ? `Pick a model (${options.length} available)…`
+        : "Provider default";
       select.appendChild(placeholder);
 
       for (const value of options) {
@@ -202,6 +234,74 @@ export class AssistantMount {
       }
     };
 
+    const loadModels = async () => {
+      const routerInput = document.querySelector("#ns-router");
+      const keyInput = document.querySelector("#ns-key");
+      const router = String(routerInput?.value || "").trim().replace(/\/+$/, "");
+      const key = String(keyInput?.value || "").trim();
+
+      if (!router || router.startsWith("browser://")) {
+        setStatus("Select a provider or enter an HTTPS Provider URL first.", "warn");
+        return;
+      }
+      let parsed;
+      try {
+        parsed = new URL(router);
+      } catch {
+        setStatus("Provider URL is not a valid URL.", "error");
+        return;
+      }
+      const isLocal = ["localhost", "127.0.0.1"].includes(parsed.hostname);
+      if (parsed.protocol !== "https:" && !(parsed.protocol === "http:" && isLocal)) {
+        setStatus("Provider URL must use HTTPS (except localhost).", "error");
+        return;
+      }
+      if (!key) {
+        setStatus("Paste your API key first, then click Load models.", "warn");
+        keyInput?.focus();
+        return;
+      }
+
+      loadBtn.disabled = true;
+      loadBtn.textContent = "Loading…";
+      setStatus(`Fetching models from ${parsed.hostname}…`, "info");
+      try {
+        const resp = await fetch(`${router}/models`, {
+          cache: "no-store",
+          headers: { Authorization: `Bearer ${key}` },
+        });
+        if (!resp.ok) {
+          if (resp.status === 401 || resp.status === 403) {
+            setStatus(`Key rejected (HTTP ${resp.status}) — check your API key.`, "error");
+          } else {
+            setStatus(`Could not load models (HTTP ${resp.status}).`, "error");
+          }
+          return;
+        }
+        const body = await resp.json().catch(() => null);
+        const models = (Array.isArray(body?.data) ? body.data : [])
+          .map((item) => String(item?.id || "").trim())
+          .filter(Boolean);
+        if (!models.length) {
+          setStatus("Provider returned no model list — type a model ID below.", "warn");
+          return;
+        }
+        datalist.replaceChildren();
+        for (const id of models) {
+          const opt = document.createElement("option");
+          opt.value = id;
+          datalist.appendChild(opt);
+        }
+        syncOptions();
+        setStatus(`Loaded ${models.length} model(s) — pick one above.`, "ok");
+      } catch {
+        setStatus(`Network error reaching ${parsed.hostname} — check URL or CORS.`, "error");
+      } finally {
+        loadBtn.disabled = false;
+        loadBtn.textContent = "↻ Load models";
+      }
+    };
+
     select.addEventListener("change", () => {
       if (select.value === "__custom__") return;
       modelInput.value = select.value;
@@ -209,8 +309,11 @@ export class AssistantMount {
       modelInput.dispatchEvent(new Event("change", { bubbles: true }));
     });
 
+    loadBtn.addEventListener("click", loadModels);
     modelInput.addEventListener("input", () => syncOptions());
     modelInput.addEventListener("change", () => syncOptions());
+    document.querySelector("#ns-key")?.addEventListener("input", () => setStatus(""));
+    document.querySelector("#ns-router")?.addEventListener("input", () => setStatus(""));
 
     const observer = new MutationObserver(syncOptions);
     observer.observe(datalist, { childList: true, subtree: true, attributes: true });

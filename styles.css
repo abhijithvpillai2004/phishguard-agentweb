@@ -1357,11 +1357,11 @@ section[id] {
 }
 
 .agent-mount .ns-app {
-  grid-template-columns: minmax(0, 1fr) 8px minmax(220px, 275px);
+  grid-template-columns: minmax(0, var(--ns-mainw, 1fr)) 8px minmax(220px, var(--ns-railw, 275px));
   height: auto;
   min-height: 520px;
-  max-height: 820px;
-  overflow: hidden;
+  max-height: none;
+  overflow: visible;
 }
 
 .agent-mount .ns-chat {
@@ -1370,12 +1370,28 @@ section[id] {
 
 .agent-mount .ns-msgs {
   min-height: 215px;
+  max-height: 460px;
+  overflow-y: auto;
+}
+
+.agent-mount .ns-settings[open] .ns-settings-body {
+  max-height: 46vh;
   overflow-y: auto;
 }
 
 .agent-mount .ns-agents {
   align-self: start;
   max-height: 360px;
+  overflow-y: auto;
+}
+
+.agent-mount .ns-dev {
+  max-height: 760px;
+  overflow-y: auto;
+}
+
+.agent-mount .ns-log {
+  max-height: 420px;
   overflow-y: auto;
 }
 
@@ -2089,7 +2105,15 @@ section[id] {
   margin-bottom: 0.35rem;
 }
 
+.pg-model-picker-row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: stretch;
+}
+
 .pg-model-select {
+  flex: 1 1 0;
+  min-width: 0;
   width: 100%;
   padding: 0.42rem 0.56rem;
   font-family: var(--mono);
@@ -2106,4 +2130,59 @@ section[id] {
   border-color: var(--ink);
   background: var(--surface);
   box-shadow: 0 0 0 3px rgba(17, 19, 21, 0.08);
+}
+
+.pg-load-models-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0.42rem 0.68rem !important;
+  font-family: var(--mono);
+  font-size: 0.73rem !important;
+  font-weight: 600;
+  color: var(--ink) !important;
+  background: var(--surface) !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 6px;
+  cursor: pointer;
+  align-self: stretch !important;
+  transition: background-color 140ms var(--ease), border-color 140ms var(--ease);
+}
+
+.pg-load-models-btn:hover:not(:disabled) {
+  background: var(--bg-subtle) !important;
+  border-color: var(--ink) !important;
+}
+
+.pg-load-models-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.pg-model-status {
+  margin-top: 0.28rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.pg-model-status[data-tone="ok"] {
+  color: var(--safe);
+}
+
+.pg-model-status[data-tone="warn"] {
+  color: var(--warn);
+}
+
+.pg-model-status[data-tone="error"] {
+  color: var(--crit);
+}
+
+@media (max-width: 480px) {
+  .pg-model-picker-row {
+    flex-wrap: wrap;
+  }
+  .pg-load-models-btn {
+    width: 100%;
+  }
 }
