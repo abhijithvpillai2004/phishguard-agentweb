@@ -6,6 +6,8 @@
 **Built for:** [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/) (MVP Profile 0.3) · **Author:** [Abhijith V Pillai](https://github.com/abhijithvpillai2004)  
 **Architecture:** 100% static · Zero backend · Zero telemetry · MIT License
 
+![PhishGuard AgentWeb Demo](./docs/demo.gif)
+
 ---
 
 ## Why PhishGuard AgentWeb?
