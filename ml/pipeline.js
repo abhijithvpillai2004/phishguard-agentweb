@@ -10,6 +10,8 @@ const URL_RE = /https?:\/\/[^\s<>"'`\\]+/gi;
 const WWW_RE = /(?<![\w/.@-])www\.[^\s<>"'`\\]+/gi;
 const DEFANGED_RE = /(?<![\w/.@\]-])[a-z0-9-]+(?:\[\.\][a-z0-9-]+)+(?:\/[^\s<>"'`\\]*)?/gi;
 const BARE_LINE_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?::\d{1,5})?(?:[/?#][^\s<>"'`\\]*)?$/i;
+const INLINE_BARE_RE =
+  /(?<![\w/.@\]-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:co\.uk|co\.in|org\.uk|gov\.in|com\.au|com\.br|co\.jp|github\.io|netlify\.app|vercel\.app|pages\.dev|web\.app|firebaseapp\.com|com|org|net|edu|gov|io|ai|co|in|uk|us|ca|de|fr|jp|au|dev|app|me|tv|so|info|biz|tech|online|site|store|cloud|shop|live|xyz|top|tk|ml|ga|cf|gq|click|monster|example|invalid)(?::\d{1,5})?(?:[/?#][^\s<>"'`\\]*)?(?![\w-]|\.[a-z])/gi;
 const FILE_EXT_RE = /\.(?:txt|pdf|docx?|xlsx?|pptx?|png|jpe?g|gif|svg|webp|mp[34]|wav|csv|json|xml|ya?ml|md|html?|css|m?js|ts|py|java|exe|dmg|rar|tar|gz|7z|log|env|ini|conf|sql|bin|tmp)$/i;
 
 export function refang(text) {
@@ -31,10 +33,31 @@ export function extractUrls(text, maxUrls = MAX_URLS) {
   const input = String(text || "");
   const raw = refang(input);
   const found = [];
-  for (const m of raw.matchAll(URL_RE)) found.push([m.index, m[0]]);
-  for (const m of raw.matchAll(WWW_RE)) found.push([m.index, "https://" + m[0]]);
+  const rawSpans = [];
+  const overlapsRaw = (start, end) => rawSpans.some(([s, e]) => start < e && end > s);
+
+  for (const m of raw.matchAll(URL_RE)) {
+    rawSpans.push([m.index, m.index + m[0].length]);
+    found.push([m.index, m[0]]);
+  }
+  for (const m of raw.matchAll(WWW_RE)) {
+    const end = m.index + m[0].length;
+    if (!overlapsRaw(m.index, end)) {
+      rawSpans.push([m.index, end]);
+      found.push([m.index, "https://" + m[0]]);
+    }
+  }
   for (const m of input.matchAll(DEFANGED_RE)) found.push([m.index, "https://" + refang(m[0])]);
-  // Accept standalone bare domains (one per line, e.g. "google.com" or "example.com/login")
+  // Match bare domains typed inside sentences for known real web/phishing TLDs,
+  // skipping URLs already matched above, email addresses, and non-web filenames.
+  for (const m of raw.matchAll(INLINE_BARE_RE)) {
+    const end = m.index + m[0].length;
+    if (!overlapsRaw(m.index, end)) {
+      rawSpans.push([m.index, end]);
+      found.push([m.index, "https://" + m[0]]);
+    }
+  }
+  // Also accept any standalone bare domain (one per line, e.g. unusual TLDs like "foo.museum")
   // without risking false positives on prose words or filenames inside pasted emails.
   let offset = 0;
   for (const line of raw.split(/\r?\n/)) {

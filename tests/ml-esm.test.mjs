@@ -85,5 +85,13 @@ test("standalone bare domains are extracted without matching filenames or prose"
   assert.strictEqual(pl.scan("paypa1-login.example")[0].verdict, "suspicious");
   assert.strictEqual(pl.scan("my-new-blog.example")[0].verdict, "unverified");
   assert.deepStrictEqual(extractUrls("user@gmail.com"), []);
-  assert.deepStrictEqual(extractUrls("Check google.com in a sentence"), []);
+  assert.deepStrictEqual(
+    extractUrls("can you check this link: google.com and g0ogle.com"),
+    ["https://google.com", "https://g0ogle.com"]
+  );
+  assert.deepStrictEqual(
+    extractUrls("check sbi.co.in and notes.pdf"),
+    ["https://sbi.co.in"]
+  );
+  assert.strictEqual(pl.scan("can you check this link: google.com")[0].verdict, "safe");
 });
