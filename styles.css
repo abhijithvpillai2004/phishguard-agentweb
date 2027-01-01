@@ -1110,6 +1110,10 @@ section[id] {
   background: var(--warn);
 }
 
+.bar-high {
+  background: var(--high);
+}
+
 .bar-crit {
   background: var(--crit);
 }
@@ -2184,5 +2188,180 @@ section[id] {
   }
   .pg-load-models-btn {
     width: 100%;
+  }
+}
+
+/* ========== Polish v3: Sliding Nav/Switch Indicators, Audit Pipeline Strip & <kbd> ========== */
+.topbar nav {
+  position: relative;
+}
+
+.topbar nav a.is-current {
+  border-bottom-color: transparent;
+}
+
+.nav-glide {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 260ms var(--ease), width 260ms var(--ease), opacity 180ms var(--ease);
+}
+
+.persona-switch.has-thumb {
+  position: relative;
+}
+
+.persona-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  background: var(--graphite);
+  border-radius: 5px;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 240ms var(--ease), width 240ms var(--ease);
+}
+
+.persona-switch.has-thumb .persona-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.persona-switch.has-thumb .persona-btn.active {
+  background: transparent;
+  color: #f4f3ef;
+}
+
+kbd {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.25;
+  padding: 0.1rem 0.34rem;
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 1px 0 var(--border);
+}
+
+.audit-pipeline {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0.62rem 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.5rem;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+
+.pipe-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  transition: border-color 220ms var(--ease), background-color 220ms var(--ease), color 220ms var(--ease);
+}
+
+.pipe-idx {
+  font-size: 0.66rem;
+  padding: 0.06rem 0.3rem;
+  border-radius: 3px;
+  background: var(--bg-subtle);
+  color: var(--muted);
+}
+
+.pipe-arrow {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.pipe-step.is-active {
+  border-color: var(--cobalt);
+  background: var(--cobalt-bg);
+  color: var(--cobalt);
+}
+
+.pipe-step.is-active .pipe-idx {
+  background: var(--cobalt);
+  color: #fff;
+  animation: pulseDot 1s ease-in-out infinite;
+}
+
+.pipe-step.is-done {
+  border-color: var(--safe-border);
+  background: var(--safe-bg);
+  color: var(--safe);
+}
+
+.pipe-step.is-done .pipe-idx {
+  background: var(--safe);
+  color: #fff;
+}
+
+.pipe-step.is-warn {
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.pipe-step.is-warn .pipe-idx {
+  background: var(--warn);
+  color: #fff;
+}
+
+.pipe-step.is-danger {
+  border-color: var(--crit-border);
+  background: var(--crit-bg);
+  color: var(--crit);
+}
+
+.pipe-step.is-danger .pipe-idx {
+  background: var(--crit);
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .pipe-arrow {
+    display: none;
+  }
+  .audit-pipeline {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0.4rem;
+  }
+  .pipe-step {
+    font-size: 0.64rem;
+    gap: 0.3rem;
+    padding: 0.28rem 0.38rem;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-glide,
+  .persona-thumb,
+  .pipe-step {
+    transition: none !important;
   }
 }

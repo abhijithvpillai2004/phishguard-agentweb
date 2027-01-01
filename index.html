@@ -213,7 +213,7 @@ if (report.recommendation === "block") {
           ></textarea>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Scan with BiLSTM-Transformer</button>
-            <span class="hint">Refangs <code>hxxp://</code> / <code>[.]</code> links, punycode, <code>user@host</code> tricks, and brand lookalikes.</span>
+            <span class="hint">Tip: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to scan · refangs <code>hxxp://</code> / <code>[.]</code>, punycode, and lookalikes.</span>
           </div>
         </form>
         <div id="url-scan-results" class="results-area"></div>
@@ -258,6 +258,28 @@ if (report.recommendation === "block") {
           </div>
         </div>
 
+        <ol id="audit-pipeline" class="audit-pipeline" aria-label="Audit pipeline stages" data-state="idle">
+          <li class="pipe-step" data-pipe-step="1">
+            <span class="pipe-idx">01</span>
+            <span class="pipe-label">Manifest JSON</span>
+          </li>
+          <li class="pipe-arrow" aria-hidden="true">→</li>
+          <li class="pipe-step" data-pipe-step="2">
+            <span class="pipe-idx">02</span>
+            <span class="pipe-label">Static Firewall</span>
+          </li>
+          <li class="pipe-arrow" aria-hidden="true">→</li>
+          <li class="pipe-step" data-pipe-step="3">
+            <span class="pipe-idx">03</span>
+            <span class="pipe-label">ML URL Check</span>
+          </li>
+          <li class="pipe-arrow" aria-hidden="true">→</li>
+          <li class="pipe-step" data-pipe-step="4">
+            <span class="pipe-idx">04</span>
+            <span class="pipe-label">Verdict Gate</span>
+          </li>
+        </ol>
+
         <form id="manifest-audit-form" class="tool-form">
           <label for="manifest-json-input" class="sr-only">Paste agent-manifest.json or .network.json</label>
           <textarea
@@ -268,7 +290,7 @@ if (report.recommendation === "block") {
           ></textarea>
           <div class="form-actions">
             <button type="submit" class="btn btn-primary">Audit Manifest JSON</button>
-            <span class="hint">Untrusted instructions are parsed statically as inert data — never executed.</span>
+            <span class="hint">Tip: <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to audit · parsed statically as inert data, never executed.</span>
           </div>
         </form>
         <div id="manifest-audit-results" class="results-area"></div>

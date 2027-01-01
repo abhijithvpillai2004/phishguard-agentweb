@@ -252,6 +252,12 @@ export class PhishGuardApp {
       e.preventDefault();
       await PhishGuardApp.handleUrlScanSubmit(urlInput.value);
     });
+    urlInput?.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        urlForm?.requestSubmit();
+      }
+    });
     document.querySelector("#load-sample-urls")?.addEventListener("click", () => {
       urlInput.value = SAMPLE_SNIPPET;
       urlInput.focus();
@@ -263,6 +269,12 @@ export class PhishGuardApp {
     manifestForm?.addEventListener("submit", async (e) => {
       e.preventDefault();
       await PhishGuardApp.handleManifestAuditSubmit(manifestInput.value);
+    });
+    manifestInput?.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        e.preventDefault();
+        manifestForm?.requestSubmit();
+      }
     });
     document.querySelector("#load-sample-manifest")?.addEventListener("click", () => {
       manifestInput.value = SAMPLE_SUSPICIOUS_MANIFEST;
@@ -327,6 +339,7 @@ export class PhishGuardApp {
     });
     const devPanel = document.querySelector("#developer-inspector");
     if (devPanel) devPanel.hidden = PhishGuardApp.activePersona !== "developer";
+    Visuals.syncPersonaThumb();
   }
 
   static async handleUrlScanSubmit(rawText) {
@@ -361,7 +374,14 @@ export class PhishGuardApp {
         const scorePct = r.score === null ? "—" : `${(r.score * 100).toFixed(1)}%`;
         const barWidth = r.score === null ? 0 : Math.min(100, Math.round(r.score * 100));
         const isHigh = r.score !== null && r.score >= r.threshold;
-        const barClass = isHigh ? "bar-crit" : "bar-ok";
+        const barClass =
+          r.verdict === "likely_phishing" || r.verdict === "blocked" || isHigh
+            ? "bar-crit"
+            : r.verdict === "suspicious"
+              ? "bar-high"
+              : r.verdict === "unverified"
+                ? "bar-warn"
+                : "bar-ok";
         const gaugeTone =
           r.verdict === "likely_phishing" || r.verdict === "blocked"
             ? "crit"
@@ -418,17 +438,22 @@ export class PhishGuardApp {
     }
     out.innerHTML = `<div class="muted-state">Auditing manifest hygiene, sly_data isolation, and prompt-injection patterns…</div>`;
     Visuals.triggerScanPulse("#manifest-audit-form", true);
+    Visuals.setAuditPipeline("running", 2);
     try {
       await PhishGuardApp.ensureModel().catch(() => {});
+      Visuals.setAuditPipeline("running", 3);
       const pipeline = model.isModelLoaded() ? PhishGuardApp.createPipeline() : null;
       const report = ManifestAuditor.auditRawJson(rawJson, { pipeline });
       if (!report.ok) {
         out.innerHTML = `<div class="callout callout-crit">${escapeHtml(report.reason)}</div>`;
+        Visuals.setAuditPipeline("danger", 4);
         return;
       }
       PhishGuardApp.store.recordManifestAudit(report, "manual");
       out.innerHTML = PhishGuardApp.renderAuditReportHtml(report);
       Visuals.animateResults(out);
+      const pipeState = report.riskScore >= 35 ? "danger" : report.riskScore === 0 ? "safe" : "warn";
+      Visuals.setAuditPipeline(pipeState, 4);
       Visuals.syncTelemetry({
         label: `RISK ${report.riskScore}/100`,
         detail: `Manifest: ${report.recommendation.toUpperCase()}`,
@@ -453,14 +478,18 @@ export class PhishGuardApp {
       if (out) {
         out.innerHTML = `<div class="callout callout-warn">Inspection cancelled — PhishGuard contacted no peer site.</div>`;
       }
+      Visuals.setAuditPipeline("idle", 0);
       return;
     }
     if (out) out.innerHTML = `<div class="muted-state">Fetching and auditing ${escapeHtml(peer.label)}…</div>`;
+    Visuals.setAuditPipeline("running", 1);
     await PhishGuardApp.ensureModel().catch(() => {});
+    Visuals.setAuditPipeline("running", 3);
     const pipeline = model.isModelLoaded() ? PhishGuardApp.createPipeline() : null;
     const report = await ManifestAuditor.auditPeerUrl(peer.path, { pipeline });
     if (!report.ok) {
       if (out) out.innerHTML = `<div class="callout callout-crit">${escapeHtml(report.reason)}</div>`;
+      Visuals.setAuditPipeline("danger", 4);
       return;
     }
     PhishGuardApp.store.recordManifestAudit(report, `demo:${peer.id}`);
@@ -468,6 +497,8 @@ export class PhishGuardApp {
       out.innerHTML = PhishGuardApp.renderAuditReportHtml({ ...report, peerLabel: peer.label });
       Visuals.animateResults(out);
     }
+    const pipeState = report.riskScore >= 35 ? "danger" : report.riskScore === 0 ? "safe" : "warn";
+    Visuals.setAuditPipeline(pipeState, 4);
     Visuals.syncTelemetry({
       label: `RISK ${report.riskScore}/100`,
       detail: `${peer.id === "trusted_peer" ? "Trusted" : "Malicious"} peer: ${report.recommendation.toUpperCase()}`,
@@ -566,7 +597,6 @@ export class PhishGuardApp {
               <span class="badge badge-outline">RECOMMEND: ${escapeHtml(report.recommendation.toUpperCase())}</span>
               ${report.peerLabel ? `<span class="chip">${escapeHtml(report.peerLabel)}</span>` : ""}
             </div>
-            <div class="risk-bar"><div class="risk-fill ${report.riskScore >= 35 ? "bar-crit" : report.riskScore >= 15 ? "bar-warn" : "bar-ok"}" style="width:${report.riskScore}%"></div></div>
             ${sevBar}
             <p class="result-reason">${escapeHtml(report.summary)}</p>
           </div>

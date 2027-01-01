@@ -24,6 +24,7 @@ export class Visuals {
     Visuals.initScrollReveals();
     Visuals.initSpecCounters();
     Visuals.initNavHighlight();
+    Visuals.initPersonaThumb();
   }
 
   // Ultra-thin 2px scroll progress hairline pinned to the topbar.
@@ -440,10 +441,54 @@ export class Visuals {
     els.forEach((el) => observer.observe(el));
   }
 
-  // Highlight active navigation link while scrolling through sections 01-04.
+  // Highlight active navigation link with a sliding underline while scrolling through sections 01-04.
   static initNavHighlight() {
+    const nav = document.querySelector(".topbar nav");
     const links = Array.from(document.querySelectorAll('.topbar nav a[href^="#"]'));
-    if (!links.length || !("IntersectionObserver" in window)) return;
+    if (!nav || !links.length) return;
+
+    const glider = document.createElement("span");
+    glider.className = "nav-glide";
+    glider.setAttribute("aria-hidden", "true");
+    nav.appendChild(glider);
+
+    let activeLink = links[0];
+    const moveGlider = (target = activeLink) => {
+      if (!target) return;
+      const nr = nav.getBoundingClientRect();
+      const lr = target.getBoundingClientRect();
+      // Hide gracefully when nav wraps onto multiple rows on small screens
+      const firstRowTop = links[0].getBoundingClientRect().top;
+      if (Math.abs(lr.top - firstRowTop) > 8 || nr.width === 0) {
+        glider.style.opacity = "0";
+        return;
+      }
+      glider.style.opacity = "1";
+      glider.style.width = `${lr.width.toFixed(1)}px`;
+      glider.style.transform = `translateX(${(lr.left - nr.left).toFixed(1)}px)`;
+    };
+
+    const setActive = (link) => {
+      if (!link) return;
+      activeLink = link;
+      links.forEach((l) => l.classList.remove("is-current"));
+      link.classList.add("is-current");
+      moveGlider(link);
+    };
+
+    links.forEach((a) => {
+      a.addEventListener("click", () => setActive(a));
+      if (isFinePointer()) {
+        a.addEventListener("pointerenter", () => moveGlider(a));
+      }
+    });
+    if (isFinePointer()) {
+      nav.addEventListener("pointerleave", () => moveGlider(activeLink));
+    }
+    window.addEventListener("resize", () => moveGlider(activeLink), { passive: true });
+    requestAnimationFrame(() => moveGlider(activeLink));
+
+    if (!("IntersectionObserver" in window)) return;
     const map = new Map();
     links.forEach((a) => {
       const target = document.querySelector(a.getAttribute("href"));
@@ -453,15 +498,62 @@ export class Visuals {
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            links.forEach((l) => l.classList.remove("is-current"));
-            const link = map.get(entry.target);
-            if (link) link.classList.add("is-current");
+            setActive(map.get(entry.target));
           }
         }
       },
       { rootMargin: "-25% 0px -60% 0px", threshold: 0 }
     );
     map.forEach((_, section) => observer.observe(section));
+  }
+
+  // Smooth sliding dark thumb behind the Visitor | Agent / Dev persona switch.
+  static initPersonaThumb() {
+    const group = document.querySelector(".persona-switch");
+    const btns = Array.from(document.querySelectorAll(".persona-switch .persona-btn"));
+    if (!group || btns.length < 2) return;
+
+    const thumb = document.createElement("span");
+    thumb.className = "persona-thumb";
+    thumb.setAttribute("aria-hidden", "true");
+    group.prepend(thumb);
+    group.classList.add("has-thumb");
+
+    const sync = () => {
+      const active = btns.find((b) => b.classList.contains("active")) || btns[0];
+      thumb.style.width = `${active.offsetWidth}px`;
+      thumb.style.transform = `translateX(${active.offsetLeft - 2}px)`;
+    };
+    window.addEventListener("resize", sync, { passive: true });
+    Visuals._syncPersonaThumb = sync;
+    requestAnimationFrame(sync);
+  }
+
+  static syncPersonaThumb() {
+    if (typeof Visuals._syncPersonaThumb === "function") {
+      requestAnimationFrame(Visuals._syncPersonaThumb);
+    }
+  }
+
+  // Live 4-step pipeline readout inside 02 Auditor.
+  static setAuditPipeline(state = "idle", activeStep = 0) {
+    const pipe = document.querySelector("#audit-pipeline");
+    if (!pipe) return;
+    pipe.dataset.state = state;
+    pipe.querySelectorAll("[data-pipe-step]").forEach((el) => {
+      const n = Number(el.dataset.pipeStep);
+      el.classList.remove("is-active", "is-done", "is-warn", "is-danger");
+      if (state === "running") {
+        if (n < activeStep) el.classList.add("is-done");
+        else if (n === activeStep) el.classList.add("is-active");
+      } else if (state === "safe") {
+        el.classList.add("is-done");
+      } else if (state === "warn") {
+        el.classList.add(n < 4 ? "is-done" : "is-warn");
+      } else if (state === "danger") {
+        el.classList.add(n < 4 ? "is-done" : "is-danger");
+      }
+    });
   }
 
   // Update the live telemetry readout & trigger a laser sweep inside the 3D Trust Stack.
