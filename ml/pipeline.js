@@ -9,6 +9,8 @@ const TRAIL = ".,;:!?'\"]}>";
 const URL_RE = /https?:\/\/[^\s<>"'`\\]+/gi;
 const WWW_RE = /(?<![\w/.@-])www\.[^\s<>"'`\\]+/gi;
 const DEFANGED_RE = /(?<![\w/.@\]-])[a-z0-9-]+(?:\[\.\][a-z0-9-]+)+(?:\/[^\s<>"'`\\]*)?/gi;
+const BARE_LINE_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}(?::\d{1,5})?(?:[/?#][^\s<>"'`\\]*)?$/i;
+const FILE_EXT_RE = /\.(?:txt|pdf|docx?|xlsx?|pptx?|png|jpe?g|gif|svg|webp|mp[34]|wav|csv|json|xml|ya?ml|md|html?|css|m?js|ts|py|java|exe|dmg|rar|tar|gz|7z|log|env|ini|conf|sql|bin|tmp)$/i;
 
 export function refang(text) {
   return String(text)
@@ -32,6 +34,25 @@ export function extractUrls(text, maxUrls = MAX_URLS) {
   for (const m of raw.matchAll(URL_RE)) found.push([m.index, m[0]]);
   for (const m of raw.matchAll(WWW_RE)) found.push([m.index, "https://" + m[0]]);
   for (const m of input.matchAll(DEFANGED_RE)) found.push([m.index, "https://" + refang(m[0])]);
+  // Accept standalone bare domains (one per line, e.g. "google.com" or "example.com/login")
+  // without risking false positives on prose words or filenames inside pasted emails.
+  let offset = 0;
+  for (const line of raw.split(/\r?\n/)) {
+    const trimmed = clean(line);
+    if (
+      trimmed &&
+      !/^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) &&
+      !/^www\./i.test(trimmed) &&
+      BARE_LINE_RE.test(trimmed)
+    ) {
+      const hostOnly = trimmed.split(/[/?#:]/)[0];
+      const hasPathOrPort = /[/?#:]/.test(trimmed);
+      if (hasPathOrPort || !FILE_EXT_RE.test(hostOnly)) {
+        found.push([offset + line.indexOf(trimmed), "https://" + trimmed]);
+      }
+    }
+    offset += line.length + 1;
+  }
   found.sort((a, b) => a[0] - b[0]);
   const seen = new Set();
   const urls = [];

@@ -165,7 +165,7 @@ export class PhishGuardApp {
     if (!results.length) {
       return {
         ok: false,
-        reason: "No URLs were found in the supplied text. Include http://, https://, www., or defanged [.] links.",
+        reason: "No URLs were found in the supplied text. Include a domain (e.g. google.com), http://, https://, www., or defanged [.] links.",
       };
     }
     PhishGuardApp.store.recordUrlScan(results, source);

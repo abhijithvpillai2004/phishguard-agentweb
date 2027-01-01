@@ -69,3 +69,21 @@ test("allow and block lists override the model", () => {
   assert.strictEqual(pl.check("http://paypal.com.evil.top/x").verdict, "allowed");
   assert.strictEqual(pl.check("https://github.com/login").verdict, "blocked");
 });
+
+test("standalone bare domains are extracted without matching filenames or prose", () => {
+  assert.deepStrictEqual(extractUrls("google.com"), ["https://google.com"]);
+  assert.deepStrictEqual(
+    extractUrls("google.com\npaypa1-login.example\nnotes.pdf\nCheck report.txt later"),
+    ["https://google.com", "https://paypa1-login.example"]
+  );
+  assert.deepStrictEqual(
+    extractUrls("amaz0n-login.example/signin"),
+    ["https://amaz0n-login.example/signin"]
+  );
+  const pl = new Pipeline();
+  assert.strictEqual(pl.scan("google.com")[0].verdict, "safe");
+  assert.strictEqual(pl.scan("paypa1-login.example")[0].verdict, "suspicious");
+  assert.strictEqual(pl.scan("my-new-blog.example")[0].verdict, "unverified");
+  assert.deepStrictEqual(extractUrls("user@gmail.com"), []);
+  assert.deepStrictEqual(extractUrls("Check google.com in a sentence"), []);
+});
